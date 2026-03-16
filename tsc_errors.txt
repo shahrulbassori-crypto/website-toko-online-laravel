@@ -1,0 +1,4 @@
+﻿resources/js/Pages/Profile/Edit.tsx(26,29): error TS2322: Type 'unknown' is not assignable to type 'boolean'.
+resources/js/Pages/Profile/Edit.tsx(27,29): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+resources/js/Pages/Welcome.tsx(359,38): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
+resources/js/Pages/Welcome.tsx(359,61): error TS2322: Type 'unknown' is not assignable to type 'ReactNode'.
