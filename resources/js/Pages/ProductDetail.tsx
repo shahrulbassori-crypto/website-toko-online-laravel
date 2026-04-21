@@ -1,6 +1,6 @@
 import React from 'react';
-import { Head } from '@inertiajs/react';
-import { Minus, Plus } from 'lucide-react';
+import { Head, router } from '@inertiajs/react';
+import { ArrowRight, Minus, Plus, ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
 import { Navbar } from '@/Components/layout/Navbar';
 import { Footer } from '@/Components/layout/Footer';
@@ -136,7 +136,11 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product }) => {
         }
 
         addItem(product, selectedSize, quantity);
-        toast.success(`${product.name} ditambahkan ke keranjang`);
+        toast.success('Berhasil di tambahkan ke keranjang');
+    };
+
+    const handleCheckout = () => {
+        router.visit('/checkout');
     };
 
     return (
@@ -219,17 +223,30 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product }) => {
                                     </div>
                                 </div>
 
-                                <Button
-                                    onClick={handleAddToCart}
-                                    size="lg"
-                                    variant="primary"
-                                    className="w-full"
-                                >
-                                    Tambahkan ke Keranjang
-                                </Button>
+                                <div className="flex items-stretch gap-3">
+                                    <Button
+                                        onClick={handleAddToCart}
+                                        size="lg"
+                                        variant="outline"
+                                        className="h-14 w-14 shrink-0 px-0"
+                                        aria-label="Tambahkan ke Keranjang"
+                                        title="Tambahkan ke Keranjang"
+                                    >
+                                        <ShoppingCart className="h-5 w-5" />
+                                    </Button>
+                                    <Button
+                                        onClick={handleCheckout}
+                                        size="lg"
+                                        variant="primary"
+                                        className="flex-1"
+                                    >
+                                        Checkout
+                                        <ArrowRight className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </div>
 
                                 {/* Shipping Calculator */}
-                                <Card>
+                                {/* <Card>
                                     <CardContent className="p-6">
                                         <h3 className="mb-4 font-heading font-bold text-earth-900">
                                             Cek Ongkos Kirim
@@ -355,7 +372,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ product }) => {
                                             )}
                                         </div>
                                     </CardContent>
-                                </Card>
+                                </Card> */}
                             </div>
                         </div>
                     </div>
