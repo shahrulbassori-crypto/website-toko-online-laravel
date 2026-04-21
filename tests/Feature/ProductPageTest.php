@@ -38,3 +38,9 @@ it('renders the checkout page', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Checkout'));
 });
+
+it('renders the cart page', function () {
+    $this->get(route('cart'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('Cart'));
+});

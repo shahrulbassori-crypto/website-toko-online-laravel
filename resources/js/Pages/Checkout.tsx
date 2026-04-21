@@ -44,9 +44,17 @@ interface CheckoutProps {
 }
 
 const Checkout: React.FC<CheckoutProps> = ({ provinces: initialProvinces }) => {
-    const { items, getTotalPrice, clearCart, totalItems } = useCartStore();
+    const {
+        items,
+        selectionInitialized,
+        initializeSelection,
+        selectedItems,
+        selectedTotalPrice,
+        clearSelectedItems,
+    } = useCartStore();
     const [loading, setLoading] = useState(false);
     const [loadingShipping, setLoadingShipping] = useState(false);
+    const selectedProducts = selectionInitialized ? selectedItems() : items;
 
     // Form states
     const [firstName, setFirstName] = useState('');
@@ -68,6 +76,10 @@ const Checkout: React.FC<CheckoutProps> = ({ provinces: initialProvinces }) => {
     const [selectedDistrict, setSelectedDistrict] = useState('');
     const [selectedVillage, setSelectedVillage] = useState('');
     const [selectedShipping, setSelectedShipping] = useState<ShippingCost | null>(null);
+
+    useEffect(() => {
+        initializeSelection();
+    }, [initializeSelection]);
 
     // Load provinces if not provided from server
     useEffect(() => {
@@ -179,7 +191,7 @@ const Checkout: React.FC<CheckoutProps> = ({ provinces: initialProvinces }) => {
 
         try {
             // Calculate total weight (assuming 500g per item, adjust based on your products)
-            const totalWeight = items.reduce((acc, item) => acc + (item.quantity * 500), 0);
+            const totalWeight = selectedProducts.reduce((acc, item) => acc + (item.quantity * 500), 0);
 
             const response = await axios.post('/api/shipping/cost', {
                 destination: villageId,  // Now using village_id
@@ -200,8 +212,8 @@ const Checkout: React.FC<CheckoutProps> = ({ provinces: initialProvinces }) => {
     const handleCheckout = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (items.length === 0) {
-            alert('Keranjang Anda kosong');
+        if (selectedProducts.length === 0) {
+            alert('Anda belum memilih produk untuk checkout');
             return;
         }
 
@@ -217,7 +229,7 @@ const Checkout: React.FC<CheckoutProps> = ({ provinces: initialProvinces }) => {
 
             // NOTE: harga tidak dikirim ke server — BE akan ambil harga dari DB (security)
             const orderData = {
-                items: items.map((item) => ({
+                items: selectedProducts.map((item) => ({
                     id: item.id,
                     selectedSize: item.selectedSize,
                     quantity: item.quantity,
@@ -242,11 +254,11 @@ const Checkout: React.FC<CheckoutProps> = ({ provinces: initialProvinces }) => {
                 // @ts-ignore - Midtrans Snap is loaded externally
                 window.snap.pay(response.data.snap_token, {
                     onSuccess: function (result: any) {
-                        clearCart(); // Kosongkan cart setelah order sukses
+                        clearSelectedItems();
                         router.visit(`/checkout/result?order_id=${response.data.order_id}&status_code=200`);
                     },
                     onPending: function (result: any) {
-                        clearCart(); // Kosongkan cart saat pending juga
+                        clearSelectedItems();
                         router.visit(`/checkout/result?order_id=${response.data.order_id}&status_code=201`);
                     },
                     onError: function (result: any) {
@@ -264,11 +276,13 @@ const Checkout: React.FC<CheckoutProps> = ({ provinces: initialProvinces }) => {
         }
     };
 
-    const subtotal = getTotalPrice();
+    const subtotal = selectionInitialized
+        ? selectedTotalPrice()
+        : items.reduce((total, item) => total + (item.price * item.quantity), 0);
     const shippingCost = selectedShipping?.cost || 0;
     const total = subtotal + shippingCost;
 
-    if (items.length === 0) {
+    if (selectedProducts.length === 0) {
         return (
             <>
                 <Head title="Checkout - Toko Online" />
@@ -279,16 +293,16 @@ const Checkout: React.FC<CheckoutProps> = ({ provinces: initialProvinces }) => {
                             <div className="mx-auto max-w-2xl text-center">
                                 <Package className="mx-auto mb-6 h-24 w-24 text-earth-300" />
                                 <h1 className="mb-4 font-heading text-3xl font-bold text-earth-900">
-                                    Keranjang Kosong
+                                    Belum Ada Produk Terpilih
                                 </h1>
                                 <p className="mb-6 text-earth-600">
-                                    Anda belum menambahkan produk ke keranjang
+                                    Pilih produk dari keranjang terlebih dahulu sebelum melanjutkan checkout.
                                 </p>
                                 <Button
                                     variant="primary"
-                                    onClick={() => router.visit('/catalog')}
+                                    onClick={() => router.visit('/cart')}
                                 >
-                                    Belanja Sekarang
+                                    Kembali ke Keranjang
                                 </Button>
                             </div>
                         </div>
@@ -539,7 +553,7 @@ const Checkout: React.FC<CheckoutProps> = ({ provinces: initialProvinces }) => {
                                     </h2>
 
                                     <div className="mb-4 space-y-3 border-b border-earth-200 pb-4">
-                                        {items.map((item) => (
+                                        {selectedProducts.map((item) => (
                                             <div key={`${item.id}-${item.selectedSize}`} className="flex gap-3">
                                                 <img
                                                     src={item.image || '/placeholder.png'}
